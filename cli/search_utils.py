@@ -1,3 +1,5 @@
+import os
+import pickle
 import string
 from nltk.stem import PorterStemmer
 
@@ -32,3 +34,39 @@ def match_tokens(query_tokens: list[str], text_tokens: list[str]) -> bool:
             if query_token in text_token:
                 return True
     return False
+
+
+class InvertedIndex:
+    def __init__(self):
+        self.index = {}  # token -> set of document IDs
+        self.docmap = {}  # document ID -> document object
+
+    def __add_document(self, doc_id, text):
+        tokens = tokenize(format_text(text))
+        for token in tokens:
+            if token not in self.index:
+                self.index[token] = set()
+            self.index[token].add(doc_id)
+
+    def get_documents(self, term):
+        term = format_text(term)
+        # Tokenize also stems, but since we assume term is a single word, 
+        # let's just use stem_tokens on the single word.
+        stemmed_term = stem_tokens([term])[0]
+        doc_ids = self.index.get(stemmed_term, set())
+        return sorted(doc_ids)
+
+    def build(self, documents):
+        for doc in documents:
+            doc_id = doc['id']
+            self.docmap[doc_id] = doc
+            combined_text = f"{doc['title']} {doc['description']}"
+            self.__add_document(doc_id, combined_text)
+
+    def save(self, index_path='cache/index.pkl', docmap_path='cache/docmap.pkl'):
+        os.makedirs(os.path.dirname(index_path), exist_ok=True)
+        os.makedirs(os.path.dirname(docmap_path), exist_ok=True)
+        with open(index_path, 'wb') as f:
+            pickle.dump(self.index, f)
+        with open(docmap_path, 'wb') as f:
+            pickle.dump(self.docmap, f)
