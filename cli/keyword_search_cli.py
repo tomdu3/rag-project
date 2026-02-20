@@ -4,6 +4,9 @@ import argparse
 import json
 import string
 
+with open("data/stopwords.txt") as f:
+    stopwords = f.read().splitlines()
+
 
 def format_text(text: str) -> str:
     # remove punctuation
@@ -16,7 +19,7 @@ def format_text(text: str) -> str:
 def tokenize(text: str) -> list[str]:
     tokens = []
     for token in text.split():
-        if token:
+        if token and token not in stopwords:
             tokens.append(token)
     return tokens
 
