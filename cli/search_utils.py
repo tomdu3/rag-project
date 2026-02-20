@@ -70,3 +70,11 @@ class InvertedIndex:
             pickle.dump(self.index, f)
         with open(docmap_path, 'wb') as f:
             pickle.dump(self.docmap, f)
+
+    def load(self, index_path='cache/index.pkl', docmap_path='cache/docmap.pkl'):
+        if not os.path.exists(index_path) or not os.path.exists(docmap_path):
+            raise FileNotFoundError("Index or docmap file not found. Please run 'build' first.")
+        with open(index_path, 'rb') as f:
+            self.index = pickle.load(f)
+        with open(docmap_path, 'rb') as f:
+            self.docmap = pickle.load(f)

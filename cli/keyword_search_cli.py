@@ -22,21 +22,33 @@ def main() -> None:
             index = InvertedIndex()
             index.build(movies)
             index.save()
-            docs = index.get_documents("merida")
-            print(f"First document for token 'merida' = {docs[0]}")
 
         case "search":
+            index = InvertedIndex()
+            try:
+                index.load()
+            except FileNotFoundError as e:
+                print(e)
+                return
+
             print(f"Searching for: {args.query}")
-            movies_res = []
-            for i, movie in enumerate(movies):
-                # Using the old matching logic as it was originally there
-                if match_tokens(
-                    tokenize(format_text(args.query)),
-                    tokenize(format_text(movie["title"])),
-                ):
-                    movies_res.append(movie)
-            for i, movie in enumerate(movies_res[:5]):
-                print(f"{i + 1}. {movie['title']}")
+            query_tokens = tokenize(format_text(args.query))
+            results = []
+            seen_ids = set()
+            
+            for token in query_tokens:
+                doc_ids = index.get_documents(token)
+                for doc_id in doc_ids:
+                    if doc_id not in seen_ids:
+                        results.append(index.docmap[doc_id])
+                        seen_ids.add(doc_id)
+                    if len(results) >= 5:
+                        break
+                if len(results) >= 5:
+                    break
+            
+            for i, movie in enumerate(results):
+                print(f"{i + 1}. {movie['title']} (ID: {movie['id']})")
 
         case _:
             parser.print_help()
