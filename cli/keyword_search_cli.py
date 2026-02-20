@@ -3,33 +3,7 @@
 import argparse
 import json
 import string
-
-with open("data/stopwords.txt") as f:
-    stopwords = f.read().splitlines()
-
-
-def format_text(text: str) -> str:
-    # remove punctuation
-    text = text.translate(str.maketrans("", "", string.punctuation))
-    # make everything lowercase
-    text = text.lower()
-    return text
-
-
-def tokenize(text: str) -> list[str]:
-    tokens = []
-    for token in text.split():
-        if token and token not in stopwords:
-            tokens.append(token)
-    return tokens
-
-
-def match_tokens(query_tokens: list[str], text_tokens: list[str]) -> bool:
-    for query_token in query_tokens:
-        for text_token in text_tokens:
-            if query_token in text_token:
-                return True
-    return False
+from search_utils import match_tokens, tokenize, format_text, stopwords, stem_tokens
 
 
 def main() -> None:
