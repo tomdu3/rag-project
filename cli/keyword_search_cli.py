@@ -15,6 +15,10 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     subparsers.add_parser("build", help="Build and save the inverted index")
+
+    tf_parser = subparsers.add_parser("tf", help="Get term frequency for a document")
+    tf_parser.add_argument("doc_id", type=int, help="Document ID")
+    tf_parser.add_argument("term", type=str, help="Term to search for")
     args = parser.parse_args()
 
     match args.command:
@@ -49,6 +53,20 @@ def main() -> None:
             
             for i, movie in enumerate(results):
                 print(f"{i + 1}. {movie['title']} (ID: {movie['id']})")
+
+        case "tf":
+            index = InvertedIndex()
+            try:
+                index.load()
+            except FileNotFoundError as e:
+                print(e)
+                return
+
+            try:
+                tf = index.get_tf(args.doc_id, args.term)
+                print(tf)
+            except Exception as e:
+                print(f"Error: {e}")
 
         case _:
             parser.print_help()
